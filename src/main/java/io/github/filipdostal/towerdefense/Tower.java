@@ -8,6 +8,7 @@ public abstract class Tower {
     protected final double centerY;
     protected final double width;
     protected final double height;
+    int cooldown = 0;
 
     public Tower(TowerType type, double centerX, double centerY, double width, double height) {
         this.type = type;

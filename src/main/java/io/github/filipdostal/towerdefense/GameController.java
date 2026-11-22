@@ -48,6 +48,9 @@ public class GameController {
             enemy.render(gc);
         }
 
+        for (Bullet bullet : gameEngine.getBullets()) {
+            bullet.render(gc);
+        }
     }
 
     private void updateMoneyLabel() {

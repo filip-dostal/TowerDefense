@@ -14,6 +14,7 @@ public class GameEngine {
     private TowerType towerToPlace = null;
     private int playerMoney = GameConfig.STARTING_MONEY;
     private final List<Enemy> enemies = new ArrayList<>();
+    private final List<Bullet> bullets = new ArrayList<>();
     private List<Point2D> waypoints = new ArrayList<>();
     char[][] grid;
 
@@ -29,6 +30,35 @@ public class GameEngine {
             public void handle(long now) {
                 for (Enemy enemy : enemies) {
                     enemy.move();
+                }
+
+                // every tower shoots at the first zombie that is close enough
+                for (Tower tower : placedTowers) {
+                    tower.cooldown--;
+                    if (tower.cooldown <= 0) {
+                        for (Enemy enemy : enemies) {
+                            double distance = Math.hypot(enemy.getX() - tower.centerX, enemy.getY() - tower.centerY);
+                            if (distance < 150) {
+                                bullets.add(new Bullet(tower.centerX, tower.centerY, enemy));
+                                tower.cooldown = 60;
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                // move the bullets, when one hits the zombie, the zombie disappears
+                for (int i = bullets.size() - 1; i >= 0; i--) {
+                    Bullet bullet = bullets.get(i);
+                    if (!enemies.contains(bullet.target)) {
+                        bullets.remove(i);
+                        continue;
+                    }
+                    bullet.move();
+                    if (bullet.hit) {
+                        enemies.remove(bullet.target);
+                        bullets.remove(i);
+                    }
                 }
 
                 controller.renderGame();
@@ -77,6 +107,10 @@ public class GameEngine {
 
     public List<Enemy> getEnemies() {
         return List.copyOf(enemies);
+    }
+
+    public List<Bullet> getBullets() {
+        return List.copyOf(bullets);
     }
 
     private char[][] createGrid() {

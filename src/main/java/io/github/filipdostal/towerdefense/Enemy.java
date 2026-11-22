@@ -38,6 +38,14 @@ public abstract class Enemy {
 
     public abstract void render(GraphicsContext gc);
 
+    public double getX() {
+        return x;
+    }
+
+    public double getY() {
+        return y;
+    }
+
     protected final void drawBody(GraphicsContext gc) {
         double drawX = x - (width / 2);
         double drawY = y - (height / 2);
