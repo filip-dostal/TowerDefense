@@ -1,5 +1,12 @@
 package io.github.filipdostal.towerdefense;
 
+import io.github.filipdostal.towerdefense.enemy.Enemy;
+import io.github.filipdostal.towerdefense.enemy.Zombie;
+import io.github.filipdostal.towerdefense.projectile.Projectile;
+import io.github.filipdostal.towerdefense.tower.Tower;
+import io.github.filipdostal.towerdefense.tower.TowerTest;
+import io.github.filipdostal.towerdefense.tower.TowerType;
+
 import javafx.animation.AnimationTimer;
 
 import java.awt.geom.Point2D;
@@ -14,7 +21,7 @@ public class GameEngine {
     private TowerType towerToPlace = null;
     private int playerMoney = GameConfig.STARTING_MONEY;
     private final List<Enemy> enemies = new ArrayList<>();
-    private final List<Bullet> bullets = new ArrayList<>();
+    private final List<Projectile> projectiles = new ArrayList<>();
     private List<Point2D> waypoints = new ArrayList<>();
     char[][] grid;
 
@@ -28,52 +35,58 @@ public class GameEngine {
         AnimationTimer gameLoop = new AnimationTimer() {
             @Override
             public void handle(long now) {
-                for (Enemy enemy : enemies) {
-                    enemy.move();
-                }
-
-                // every tower shoots at the first zombie that is close enough
-                for (Tower tower : placedTowers) {
-                    tower.cooldown--;
-                    if (tower.cooldown <= 0) {
-                        for (Enemy enemy : enemies) {
-                            double distance = Math.hypot(enemy.getX() - tower.centerX, enemy.getY() - tower.centerY);
-                            if (distance < 150) {
-                                bullets.add(new Bullet(tower.centerX, tower.centerY, enemy));
-                                tower.cooldown = 60;
-                                break;
-                            }
-                        }
-                    }
-                }
-
-                // move the bullets, when one hits the zombie, the zombie disappears
-                for (int i = bullets.size() - 1; i >= 0; i--) {
-                    Bullet bullet = bullets.get(i);
-                    if (!enemies.contains(bullet.target)) {
-                        bullets.remove(i);
-                        continue;
-                    }
-                    bullet.move();
-                    if (bullet.hit) {
-                        enemies.remove(bullet.target);
-                        bullets.remove(i);
-                    }
-                }
+                updateEnemise();
+                updateTowers();
+                updateBullets();
+                deleteDeadEnemies();
 
                 controller.renderGame();
             }
         };
-
-
 
         Enemy zombie1 = new Zombie(waypoints, 1);
         enemies.add(zombie1);
         gameLoop.start();
     }
 
+    private void updateEnemise() {
+        for (Enemy enemy : enemies) {
+            enemy.move();
+        }
+    }
+
+    private void deleteDeadEnemies() {
+        enemies.removeIf(enemy -> !enemy.isAlive());
+    }
+
+    private void updateTowers() {
+        for (Tower tower : placedTowers) {
+            Projectile fired = tower.updateProjectile(enemies);
+            if (fired != null) {
+                projectiles.add(fired);
+            }
+        }
+    }
+
+    private void updateBullets() {
+        for (int i = projectiles.size() - 1; i >= 0; i--) {
+            Projectile projectile = projectiles.get(i);
+
+            if (!enemies.contains(projectile.getTarget()) || projectile.getTarget().getHealth() <= 0) {
+                projectiles.remove(i);
+                continue;
+            }
+
+            projectile.move();
+
+            if (!projectile.isActive()) {
+                projectiles.remove(i);
+            }
+        }
+    }
+
     public void buyTower(TowerType towerType) {
-        if (playerMoney >= towerType.value) {
+        if (playerMoney >= towerType.getValue()) {
             towerToPlace = towerType;
         } else {
             System.out.println("not enough money");
@@ -86,7 +99,7 @@ public class GameEngine {
         }
 
         placedTowers.add(createTower(towerToPlace, x, y));
-        playerMoney -= towerToPlace.value;
+        playerMoney -= towerToPlace.getValue();
         towerToPlace = null;
         return true;
     }
@@ -109,8 +122,8 @@ public class GameEngine {
         return List.copyOf(enemies);
     }
 
-    public List<Bullet> getBullets() {
-        return List.copyOf(bullets);
+    public List<Projectile> getProjectiles() {
+        return List.copyOf(projectiles);
     }
 
     private char[][] createGrid() {

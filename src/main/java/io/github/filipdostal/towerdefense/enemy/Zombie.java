@@ -1,4 +1,4 @@
-package io.github.filipdostal.towerdefense;
+package io.github.filipdostal.towerdefense.enemy;
 
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;

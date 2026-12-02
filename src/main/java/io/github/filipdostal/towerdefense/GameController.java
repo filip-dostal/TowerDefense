@@ -1,5 +1,9 @@
 package io.github.filipdostal.towerdefense;
 
+import io.github.filipdostal.towerdefense.enemy.Enemy;
+import io.github.filipdostal.towerdefense.projectile.Projectile;
+import io.github.filipdostal.towerdefense.tower.Tower;
+import io.github.filipdostal.towerdefense.tower.TowerType;
 import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
@@ -48,7 +52,7 @@ public class GameController {
             enemy.render(gc);
         }
 
-        for (Bullet bullet : gameEngine.getBullets()) {
+        for (Projectile bullet : gameEngine.getProjectiles()) {
             bullet.render(gc);
         }
     }

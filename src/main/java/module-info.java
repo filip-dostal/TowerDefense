@@ -7,4 +7,10 @@ module io.github.filipdostal.towerdefense {
 
     opens io.github.filipdostal.towerdefense to javafx.fxml;
     exports io.github.filipdostal.towerdefense;
+    exports io.github.filipdostal.towerdefense.enemy;
+    opens io.github.filipdostal.towerdefense.enemy to javafx.fxml;
+    exports io.github.filipdostal.towerdefense.tower;
+    opens io.github.filipdostal.towerdefense.tower to javafx.fxml;
+    exports io.github.filipdostal.towerdefense.projectile;
+    opens io.github.filipdostal.towerdefense.projectile to javafx.fxml;
 }

@@ -1,4 +1,4 @@
-package io.github.filipdostal.towerdefense;
+package io.github.filipdostal.towerdefense.enemy;
 
 import javafx.scene.canvas.GraphicsContext;
 
@@ -15,6 +15,7 @@ public abstract class Enemy {
     private final double speed;
     private double velX = 0;
     private double velY = 0;
+    private int health = 100;
 
     public Enemy(double width, double height, EnemyType type,
                  List<Point2D> waypoints, double speed) {
@@ -52,7 +53,7 @@ public abstract class Enemy {
         gc.fillRect(drawX, drawY, width, height);
     }
 
-    protected final void move() {
+    public final void move() {
         if (currentWaypointIndex >= waypoints.size()) {
             return;
         }
@@ -92,5 +93,20 @@ public abstract class Enemy {
             velX = deltaX / distance * speed;
             velY = deltaY / distance * speed;
         }
+    }
+
+    public final void dealDamage(int damage) {
+        health -= damage;
+        if (health <= 0) {
+            health = 0;
+        }
+    }
+
+    public final int getHealth() {
+        return health;
+    }
+
+    public final boolean isAlive() {
+        return health > 0;
     }
 }
