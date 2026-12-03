@@ -35,7 +35,7 @@ public class GameEngine {
         AnimationTimer gameLoop = new AnimationTimer() {
             @Override
             public void handle(long now) {
-                updateEnemise();
+                updateEnemies();
                 updateTowers();
                 updateBullets();
                 deleteDeadEnemies();
@@ -49,7 +49,7 @@ public class GameEngine {
         gameLoop.start();
     }
 
-    private void updateEnemise() {
+    private void updateEnemies() {
         for (Enemy enemy : enemies) {
             enemy.move();
         }
@@ -86,7 +86,7 @@ public class GameEngine {
     }
 
     public void buyTower(TowerType towerType) {
-        if (playerMoney >= towerType.getValue()) {
+        if (playerMoney >= towerType.getPrice()) {
             towerToPlace = towerType;
         } else {
             System.out.println("not enough money");
@@ -98,16 +98,50 @@ public class GameEngine {
             return false;
         }
 
+        if (!canPlaceTower(x, y, towerToPlace.getRadius())) {
+            return false;
+        }
+
         placedTowers.add(createTower(towerToPlace, x, y));
-        playerMoney -= towerToPlace.getValue();
+        playerMoney -= towerToPlace.getPrice();
         towerToPlace = null;
         return true;
+    }
+
+    public boolean canPlaceTower(double x, double y, double radius) {
+        if (x - radius <= 0  || x + radius >= GameConfig.CANVAS_WIDTH
+                || y - radius <= 0 || y + radius >= GameConfig.CANVAS_HEIGHT) {
+            return false;
+        }
+
+        if (isUnplaceable(x, y) || isUnplaceable(x - radius, y) || isUnplaceable(x + radius, y)
+                || isUnplaceable(x, y - radius) || isUnplaceable(x, y + radius)) {
+            return false;
+        }
+
+        for (Tower tower : placedTowers) {
+            double distance = Math.hypot(x - tower.getCenterX() , y - tower.getCenterY());
+            if (distance < radius + tower.getRadius()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean isUnplaceable(double x, double y) {
+        int col = (int) (x / GameConfig.TILE_WIDTH);
+        int row = (int) (y / GameConfig.TILE_HEIGHT);
+        return grid[row][col] != '0';
     }
 
     private Tower createTower(TowerType type, double x, double y) {
         return switch (type) {
             case TOWERTEST -> new TowerTest(x, y);
         };
+    }
+
+    public void cancleTowerPlacement() {
+        towerToPlace = null;
     }
 
     public List<Tower> getPlacedTowers() {
@@ -168,4 +202,13 @@ public class GameEngine {
 
         return new ArrayList<>(Arrays.asList(orderedPoints));
     }
+
+    public boolean hasSelectedTower() {
+        return towerToPlace != null;
+    }
+
+    public TowerType getSelectedTower() {
+        return towerToPlace;
+    }
+
 }

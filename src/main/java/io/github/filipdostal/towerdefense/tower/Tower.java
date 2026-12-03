@@ -7,31 +7,33 @@ import javafx.scene.canvas.GraphicsContext;
 import java.util.List;
 
 public abstract class Tower {
-    protected final TowerType type;
-    protected final double centerX;
-    protected final double centerY;
-    protected final double width;
-    protected final double height;
+    protected double centerX;
+    protected double centerY;
+    protected double range;
+    protected double size;
+    protected double radius;
     protected int cooldownMax;
     protected int cooldown = 0;
-    protected double range;
+    protected int damage;
+    protected TowerType type;
 
-    public Tower(TowerType type, double centerX, double centerY, double width, double height, int cooldownMax, double range) {
-        this.type = type;
+    public Tower(double centerX, double centerY, TowerType type) {
         this.centerX = centerX;
         this.centerY = centerY;
-        this.width = width;
-        this.height = height;
-        this.cooldownMax = cooldownMax;
-        this.range = range;
+        this.size = type.size;
+        this.radius = size / 2;
+        this.range = type.range;
+        this.damage = type.damage;
+        this.cooldownMax = type.cooldownMax;
+        this.type = type;
     }
 
     public abstract void render(GraphicsContext gc);
 
     protected final void drawBody(GraphicsContext gc) {
-        double drawX = centerX - (width / 2);
-        double drawY = centerY - (height / 2);
-        gc.fillRect(drawX, drawY, width, height);
+        double drawX = centerX - (size / 2.0);
+        double drawY = centerY - (size / 2.0);
+        gc.fillRect(drawX, drawY, size, size);
     }
 
     public Projectile updateProjectile(List<Enemy> enemies) {
@@ -62,4 +64,24 @@ public abstract class Tower {
     }
 
     protected abstract Projectile createProjectile(Enemy target);
+
+    public double getCenterX() {
+        return centerX;
+    }
+
+    public double getCenterY() {
+        return centerY;
+    }
+
+    public double getSize() {
+        return size;
+    }
+
+    public double getRadius() {
+        return radius;
+    }
+
+    public double getRange() {
+        return range;
+    }
 }

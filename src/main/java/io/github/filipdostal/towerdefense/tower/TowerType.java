@@ -1,14 +1,31 @@
 package io.github.filipdostal.towerdefense.tower;
 
 public enum TowerType {
-    TOWERTEST(250);
+    TOWERTEST(250, 40.0, 300.0, 20, 60);
 
-    final int value;
-    TowerType(int value) {
-        this.value = value;
+    public final int price;
+    public final double size;
+    public final double range;
+    public final int damage;
+    public final int cooldownMax;
+
+    TowerType(int price, double size, double range, int damage, int cooldownMax) {
+        this.price = price;
+        this.size = size;
+        this.range = range;
+        this.damage = damage;
+        this.cooldownMax = cooldownMax;
     }
 
-    public int getValue() {
-        return value;
+    public int getPrice() {
+        return price;
+    }
+
+    public double getRadius() {
+        return size / 2;
+    }
+
+    public double getRange() {
+        return range;
     }
 }

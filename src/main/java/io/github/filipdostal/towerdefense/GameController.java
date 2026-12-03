@@ -10,6 +10,7 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.paint.Color;
 
 public class GameController {
 
@@ -20,6 +21,9 @@ public class GameController {
     private GraphicsContext gc;
     private Image mapImage;
     private GameEngine gameEngine;
+
+    private double mouseX;
+    private double mouseY;
 
     @FXML
     public void initialize() {
@@ -36,6 +40,11 @@ public class GameController {
                 updateMoneyLabel();
             }
             event.consume();
+        });
+
+        canvas.setOnMouseMoved(event -> {
+            mouseX = event.getX();
+            mouseY = event.getY();
         });
 
         updateMoneyLabel();
@@ -55,6 +64,21 @@ public class GameController {
         for (Projectile bullet : gameEngine.getProjectiles()) {
             bullet.render(gc);
         }
+
+        TowerType selectedTower = gameEngine.getSelectedTower();
+        if (selectedTower != null) {
+            double radius = selectedTower.getRadius();
+            double range = selectedTower.getRange();
+            boolean valid = gameEngine.canPlaceTower(mouseX, mouseY, radius);
+
+            // range
+            gc.setFill(valid ? Color.rgb(0, 255, 0, 0.15) : Color.rgb(255, 0, 0, 0.15));
+            gc.fillOval(mouseX - range, mouseY - range, range * 2, range * 2);
+
+            // tower placment
+            gc.setStroke(valid ? Color.LIMEGREEN : Color.RED);
+            gc.strokeOval(mouseX - radius, mouseY - radius, radius * 2, radius * 2);
+        }
     }
 
     private void updateMoneyLabel() {
@@ -63,6 +87,10 @@ public class GameController {
 
     @FXML
     private void buyTower() {
+        if (gameEngine.hasSelectedTower()) {
+            gameEngine.cancleTowerPlacement();
+            return;
+        }
         gameEngine.buyTower(TowerType.TOWERTEST);
     }
 }
