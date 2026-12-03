@@ -1,7 +1,7 @@
 package io.github.filipdostal.towerdefense.tower;
 
 public enum TowerType {
-    TOWERTEST(250, 40.0, 300.0, 20, 60);
+    TOWERTEST(250, 40.0, 200.0, 20, 60);
 
     public final int price;
     public final double size;

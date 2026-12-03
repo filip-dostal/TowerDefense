@@ -114,8 +114,8 @@ public class GameEngine {
             return false;
         }
 
-        if (isUnplaceable(x, y) || isUnplaceable(x - radius, y) || isUnplaceable(x + radius, y)
-                || isUnplaceable(x, y - radius) || isUnplaceable(x, y + radius)) {
+        if (isUnplaceable(x, y) || isUnplaceable(x + radius, y + radius) || isUnplaceable(x + radius, y - radius)
+                || isUnplaceable(x - radius, y + radius) || isUnplaceable(x - radius, y - radius)) {
             return false;
         }
 
