@@ -109,4 +109,8 @@ public abstract class Enemy {
     public final boolean isAlive() {
         return health > 0;
     }
+
+    public final boolean hasReachedEnd() {
+        return currentWaypointIndex >= waypoints.size();
+    }
 }

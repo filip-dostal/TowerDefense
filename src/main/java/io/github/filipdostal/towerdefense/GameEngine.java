@@ -23,6 +23,9 @@ public class GameEngine {
     private final List<Enemy> enemies = new ArrayList<>();
     private final List<Projectile> projectiles = new ArrayList<>();
     private List<Point2D> waypoints = new ArrayList<>();
+    private int currentWave = 0;
+    private int zombiesToSpawn = 0;
+    private int spawnTimer = 0;
     char[][] grid;
 
     public GameEngine(GameController controller) {
@@ -35,6 +38,7 @@ public class GameEngine {
         AnimationTimer gameLoop = new AnimationTimer() {
             @Override
             public void handle(long now) {
+                updateWaves();
                 updateEnemies();
                 updateTowers();
                 updateBullets();
@@ -44,9 +48,26 @@ public class GameEngine {
             }
         };
 
-        Enemy zombie1 = new Zombie(waypoints, 1);
-        enemies.add(zombie1);
         gameLoop.start();
+    }
+
+    private void updateWaves() {
+        // start the next wave when all zombies from the last wave are gone
+        if (zombiesToSpawn == 0 && enemies.isEmpty() && currentWave < GameConfig.MAX_WAVES) {
+            currentWave++;
+            zombiesToSpawn = currentWave; // wave 1 has 1 zombie, wave 2 has 2, ...
+            spawnTimer = 180; // wait 3 seconds before the wave starts
+        }
+
+        // send the zombies one by one, one every second
+        if (zombiesToSpawn > 0) {
+            spawnTimer--;
+            if (spawnTimer <= 0) {
+                enemies.add(new Zombie(waypoints, 1));
+                zombiesToSpawn--;
+                spawnTimer = 60;
+            }
+        }
     }
 
     private void updateEnemies() {
@@ -56,7 +77,8 @@ public class GameEngine {
     }
 
     private void deleteDeadEnemies() {
-        enemies.removeIf(enemy -> !enemy.isAlive());
+        // zombies that walked to the end are deleted too, so the next wave can start
+        enemies.removeIf(enemy -> !enemy.isAlive() || enemy.hasReachedEnd());
     }
 
     private void updateTowers() {
@@ -150,6 +172,10 @@ public class GameEngine {
 
     public int getPlayerMoney() {
         return playerMoney;
+    }
+
+    public int getCurrentWave() {
+        return currentWave;
     }
 
     public List<Enemy> getEnemies() {

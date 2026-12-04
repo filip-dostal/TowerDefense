@@ -11,6 +11,7 @@ import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
 
 public class GameController {
 
@@ -79,6 +80,12 @@ public class GameController {
             gc.setStroke(valid ? Color.LIMEGREEN : Color.RED);
             gc.strokeOval(mouseX - radius, mouseY - radius, radius * 2, radius * 2);
         }
+
+        // wave counter in the top right corner
+        gc.setFill(Color.WHITE);
+        gc.setFont(new Font(20));
+        gc.fillText("Wave: " + gameEngine.getCurrentWave() + " / " + GameConfig.MAX_WAVES,
+                GameConfig.CANVAS_WIDTH - 140, 28);
     }
 
     private void updateMoneyLabel() {
