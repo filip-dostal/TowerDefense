@@ -4,6 +4,7 @@ import io.github.filipdostal.towerdefense.enemy.Enemy;
 import io.github.filipdostal.towerdefense.projectile.Projectile;
 import io.github.filipdostal.towerdefense.tower.Tower;
 import io.github.filipdostal.towerdefense.tower.TowerType;
+import javafx.animation.AnimationTimer;
 import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
@@ -23,12 +24,14 @@ public class GameController {
     private Image mapImage;
     private GameEngine gameEngine;
 
+    private AnimationTimer gameLoop;
+
     private double mouseX;
     private double mouseY;
 
     @FXML
     public void initialize() {
-        gameEngine = new GameEngine(this);
+        gameEngine = new GameEngine();
         canvas = new Canvas(GameConfig.CANVAS_WIDTH, GameConfig.CANVAS_HEIGHT);
         gc = canvas.getGraphicsContext2D();
         gc.setImageSmoothing(false);
@@ -49,7 +52,19 @@ public class GameController {
         });
 
         updateMoneyLabel();
-        gameEngine.startGame();
+        startGame();
+    }
+
+    private void startGame() {
+        gameLoop = new AnimationTimer() {
+            @Override
+            public void handle(long now) {
+                gameEngine.update();
+                renderGame();
+                updateMoneyLabel();
+            }
+        };
+        gameLoop.start();
     }
 
     protected void renderGame() {
@@ -95,7 +110,7 @@ public class GameController {
     @FXML
     private void buyTower() {
         if (gameEngine.hasSelectedTower()) {
-            gameEngine.cancleTowerPlacement();
+            gameEngine.cancletowerplacement();
             return;
         }
         gameEngine.buyTower(TowerType.TOWERTEST);

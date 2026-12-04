@@ -7,48 +7,30 @@ import io.github.filipdostal.towerdefense.tower.Tower;
 import io.github.filipdostal.towerdefense.tower.TowerTest;
 import io.github.filipdostal.towerdefense.tower.TowerType;
 
-import javafx.animation.AnimationTimer;
-
-import java.awt.geom.Point2D;
-import java.io.*;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 public class GameEngine {
-    private final GameController controller;
     private final List<Tower> placedTowers = new ArrayList<>();
     private TowerType towerToPlace = null;
     private int playerMoney = GameConfig.STARTING_MONEY;
     private final List<Enemy> enemies = new ArrayList<>();
     private final List<Projectile> projectiles = new ArrayList<>();
-    private List<Point2D> waypoints = new ArrayList<>();
     private int currentWave = 0;
     private int zombiesToSpawn = 0;
     private int spawnTimer = 0;
-    char[][] grid;
+    private final Map map;
 
-    public GameEngine(GameController controller) {
-        this.controller = controller;
-        grid = createGrid();
-        waypoints = loadWaypoints(grid);
+    public GameEngine() {
+        map = new Map(GameConfig.MAP_GRID_PATH, GameConfig.CANVAS_WIDTH, GameConfig.CANVAS_HEIGHT);
     }
 
-    public void startGame() {
-        AnimationTimer gameLoop = new AnimationTimer() {
-            @Override
-            public void handle(long now) {
-                updateWaves();
-                updateEnemies();
-                updateTowers();
-                updateBullets();
-                deleteDeadEnemies();
-
-                controller.renderGame();
-            }
-        };
-
-        gameLoop.start();
+    public void update() {
+        updateWaves();
+        updateEnemies();
+        updateTowers();
+        updateBullets();
+        deleteDeadEnemies();
     }
 
     private void updateWaves() {
@@ -63,7 +45,7 @@ public class GameEngine {
         if (zombiesToSpawn > 0) {
             spawnTimer--;
             if (spawnTimer <= 0) {
-                enemies.add(new Zombie(waypoints, 1));
+                enemies.add(new Zombie(map.getWaypoints(), 1));
                 zombiesToSpawn--;
                 spawnTimer = 60;
             }
@@ -131,13 +113,12 @@ public class GameEngine {
     }
 
     public boolean canPlaceTower(double x, double y, double radius) {
-        if (x - radius <= 0  || x + radius >= GameConfig.CANVAS_WIDTH
+        if (x - radius <= 0 || x + radius >= GameConfig.CANVAS_WIDTH
                 || y - radius <= 0 || y + radius >= GameConfig.CANVAS_HEIGHT) {
             return false;
         }
 
-        if (isUnplaceable(x, y) || isUnplaceable(x + radius, y + radius) || isUnplaceable(x + radius, y - radius)
-                || isUnplaceable(x - radius, y + radius) || isUnplaceable(x - radius, y - radius)) {
+        if (!map.isAreaBuildable(x, y, radius)) {
             return false;
         }
 
@@ -150,19 +131,13 @@ public class GameEngine {
         return true;
     }
 
-    private boolean isUnplaceable(double x, double y) {
-        int col = (int) (x / GameConfig.TILE_WIDTH);
-        int row = (int) (y / GameConfig.TILE_HEIGHT);
-        return grid[row][col] != '0';
-    }
-
     private Tower createTower(TowerType type, double x, double y) {
         return switch (type) {
             case TOWERTEST -> new TowerTest(x, y);
         };
     }
 
-    public void cancleTowerPlacement() {
+    public void cancletowerplacement() {
         towerToPlace = null;
     }
 
@@ -184,49 +159,6 @@ public class GameEngine {
 
     public List<Projectile> getProjectiles() {
         return List.copyOf(projectiles);
-    }
-
-    private char[][] createGrid() {
-        char[][] grid = new char[24][32];
-
-        try (BufferedReader br = new BufferedReader(new java.io.InputStreamReader(GameEngine.class.getResourceAsStream(GameConfig.MAP_GRID_PATH)))) {
-            String line;
-            int row = 0;
-            while ((line = br.readLine()) != null) {
-                for (int col = 0; col < line.length(); col++) {
-                    grid[row][col] = line.charAt(col);
-                }
-                row++;
-            }
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-
-        return grid;
-    }
-
-    private List<Point2D> loadWaypoints(char[][] grid) {
-        Point2D[] orderedPoints = new Point2D[6];
-
-        for (int row = 0; row < grid.length; row++) {
-            for (int col = 0; col < grid[0].length; col++) {
-                char symbol = grid[row][col];
-
-                int x = (int) ((col + 0.5) * GameConfig.TILE_WIDTH);
-                int y = (int) ((row + 0.5) * GameConfig.TILE_HEIGHT);
-
-                if (symbol == 's') {
-                    orderedPoints[0] = new Point2D.Double(x, y);
-                } else if (Character.isDigit(symbol) && symbol != '0' && symbol != '1') {
-                    int index = Character.getNumericValue(symbol);
-                    orderedPoints[index - 1] = new Point2D.Double(x, y);
-                } else if (symbol == 'e') {
-                    orderedPoints[5] =  new Point2D.Double(x, y);
-                }
-            }
-        }
-
-        return new ArrayList<>(Arrays.asList(orderedPoints));
     }
 
     public boolean hasSelectedTower() {
