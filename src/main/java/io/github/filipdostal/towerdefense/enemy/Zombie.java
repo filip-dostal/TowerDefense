@@ -8,8 +8,8 @@ import java.util.List;
 
 public class Zombie extends Enemy {
 
-    public Zombie(List<Point2D> waypoints, double speed) {
-        super(40, 40, EnemyType.Zombie, waypoints, speed);
+    public Zombie(List<Point2D> waypoints) {
+        super(EnemyType.ZOMBIE, waypoints);
     }
 
     @Override

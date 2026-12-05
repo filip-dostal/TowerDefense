@@ -1,7 +1,10 @@
 package io.github.filipdostal.towerdefense;
 
+import io.github.filipdostal.towerdefense.waveManager.EnemyGroup;
+import io.github.filipdostal.towerdefense.waveManager.Wave;
+import io.github.filipdostal.towerdefense.waveManager.WaveManager;
 import io.github.filipdostal.towerdefense.enemy.Enemy;
-import io.github.filipdostal.towerdefense.enemy.Zombie;
+import io.github.filipdostal.towerdefense.enemy.EnemyType;
 import io.github.filipdostal.towerdefense.projectile.Projectile;
 import io.github.filipdostal.towerdefense.tower.Tower;
 import io.github.filipdostal.towerdefense.tower.TowerTest;
@@ -16,41 +19,31 @@ public class GameEngine {
     private int playerMoney = GameConfig.STARTING_MONEY;
     private final List<Enemy> enemies = new ArrayList<>();
     private final List<Projectile> projectiles = new ArrayList<>();
-    private int currentWave = 0;
-    private int zombiesToSpawn = 0;
-    private int spawnTimer = 0;
     private final Map map;
+    private final WaveManager waveManager;
 
     public GameEngine() {
         map = new Map(GameConfig.MAP_GRID_PATH, GameConfig.CANVAS_WIDTH, GameConfig.CANVAS_HEIGHT);
+
+        List<Wave> waves = List.of(
+                new Wave(List.of(new EnemyGroup(EnemyType.ZOMBIE, 3, 50)), 50),
+                new Wave(List.of(new EnemyGroup(EnemyType.ZOMBIE, 5, 50)), 60),
+                new Wave(List.of(
+                        new EnemyGroup(EnemyType.ZOMBIE, 5, 50),
+                        new EnemyGroup(EnemyType.ZOMBIE, 3, 50)
+                ), 75)
+        );
+        waveManager = new WaveManager(waves, map.getWaypoints());
     }
 
     public void update() {
-        updateWaves();
+        waveManager.update(enemies);
         updateEnemies();
         updateTowers();
         updateBullets();
         deleteDeadEnemies();
     }
 
-    private void updateWaves() {
-        // start the next wave when all zombies from the last wave are gone
-        if (zombiesToSpawn == 0 && enemies.isEmpty() && currentWave < GameConfig.MAX_WAVES) {
-            currentWave++;
-            zombiesToSpawn = currentWave; // wave 1 has 1 zombie, wave 2 has 2, ...
-            spawnTimer = 180; // wait 3 seconds before the wave starts
-        }
-
-        // send the zombies one by one, one every second
-        if (zombiesToSpawn > 0) {
-            spawnTimer--;
-            if (spawnTimer <= 0) {
-                enemies.add(new Zombie(map.getWaypoints(), 1));
-                zombiesToSpawn--;
-                spawnTimer = 60;
-            }
-        }
-    }
 
     private void updateEnemies() {
         for (Enemy enemy : enemies) {
@@ -59,8 +52,17 @@ public class GameEngine {
     }
 
     private void deleteDeadEnemies() {
-        // zombies that walked to the end are deleted too, so the next wave can start
-        enemies.removeIf(enemy -> !enemy.isAlive() || enemy.hasReachedEnd());
+        for (int i = enemies.size() - 1; i >= 0; i--) {
+            Enemy enemy = enemies.get(i);
+
+            if (!enemy.isAlive()) {
+                playerMoney += enemy.getReward();
+                enemies.remove(i);
+            } else if (enemy.hasReachedEnd()) {
+                enemies.remove(i);
+                //TODO -- remove lives...
+            }
+        }
     }
 
     private void updateTowers() {
@@ -149,10 +151,6 @@ public class GameEngine {
         return playerMoney;
     }
 
-    public int getCurrentWave() {
-        return currentWave;
-    }
-
     public List<Enemy> getEnemies() {
         return List.copyOf(enemies);
     }
@@ -169,4 +167,7 @@ public class GameEngine {
         return towerToPlace;
     }
 
+    public WaveManager getWaveManager() {
+        return waveManager;
+    }
 }

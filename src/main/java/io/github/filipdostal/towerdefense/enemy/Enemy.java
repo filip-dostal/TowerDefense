@@ -6,7 +6,6 @@ import java.awt.geom.Point2D;
 import java.util.List;
 
 public abstract class Enemy {
-    private final EnemyType type;
     private double x;
     private double y;
     protected final double width, height;
@@ -15,24 +14,26 @@ public abstract class Enemy {
     private final double speed;
     private double velX = 0;
     private double velY = 0;
-    private int health = 100;
+    private int health;
+    private int reward;
 
-    public Enemy(double width, double height, EnemyType type,
-                 List<Point2D> waypoints, double speed) {
+    public Enemy(EnemyType type,
+                 List<Point2D> waypoints) {
+
+        health = type.getHealth();
+        speed = type.getSpeed();
+        width = type.getWidth();
+        height = type.getHeight();
+        reward = type.getReward();
+
         if (waypoints == null) {
             throw new IllegalArgumentException("waypoints must not be null");
         }
-        if (speed < 0) {
-            throw new IllegalArgumentException("speed must not be negative");
-        }
-        this.width = width;
-        this.height = height;
+
         Point2D start = waypoints.getFirst();
         this.x = start.getX();
         this.y = start.getY();
-        this.type = type;
         this.waypoints = List.copyOf(waypoints);
-        this.speed = speed;
 
         calculateVelocity();
     }
@@ -104,6 +105,10 @@ public abstract class Enemy {
 
     public final int getHealth() {
         return health;
+    }
+
+    public int getReward() {
+        return reward;
     }
 
     public final boolean isAlive() {

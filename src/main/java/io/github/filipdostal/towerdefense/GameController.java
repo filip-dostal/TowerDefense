@@ -99,7 +99,7 @@ public class GameController {
         // wave counter in the top right corner
         gc.setFill(Color.WHITE);
         gc.setFont(new Font(20));
-        gc.fillText("Wave: " + gameEngine.getCurrentWave() + " / " + GameConfig.MAX_WAVES,
+        gc.fillText("Wave: " + gameEngine.getWaveManager().getCurrentWaveIndex() + " / " + gameEngine.getWaveManager().getNumberOfWaves(),
                 GameConfig.CANVAS_WIDTH - 140, 28);
     }
 
