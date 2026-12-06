@@ -17,16 +17,16 @@ public class WaveManager {
     private int timer = 180;
     private final Queue<EnemyToSpawn> enemiesToSpawn = new LinkedList<>();
 
-    private List<Wave> waves;
+    private final List<Wave> waves;
 
-    private List<Point2D> waypoints;
+    private final List<Point2D> waypoints;
 
     public WaveManager(List<Wave> waves, List<Point2D> waypoints) {
         this.waves = waves;
         this.waypoints = waypoints;
     }
 
-    public void update(List<Enemy> enemies) {
+    public int update(List<Enemy> enemies) {
         switch (state) {
             case DELAY_BEFORE_START -> {
                 timer--;
@@ -47,7 +47,7 @@ public class WaveManager {
             }
             case WAITING_FOR_CLEAR -> {
                 if (!enemies.isEmpty()) {
-                    return;
+                    return 0;
                 }
                 if (currentWaveIndex < waves.size() - 1) {
                     state = State.DELAY_BEFORE_START;
@@ -55,11 +55,10 @@ public class WaveManager {
                 } else {
                     state = State.COMPLETED;
                 }
-            }
-            case COMPLETED -> {
-                //TODO
+                return waves.get(currentWaveIndex).reward();
             }
         }
+        return 0;
     }
 
     private void startWave() {
@@ -86,6 +85,10 @@ public class WaveManager {
         return switch (type) {
             case ZOMBIE -> new Zombie(waypoints);
         };
+    }
+
+    public boolean isCompleted() {
+        return state == State.COMPLETED;
     }
 
     public int getCurrentWaveIndex() {

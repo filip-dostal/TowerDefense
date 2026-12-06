@@ -7,4 +7,5 @@ public class GameConfig {
     public static final String MAP_GRID_PATH = "/io/github/filipdostal/towerdefense/map_grids/mapGrid.txt";
     public static final int TILE_WIDTH = CANVAS_WIDTH / 32;
     public static final int TILE_HEIGHT = CANVAS_HEIGHT / 24;
+    public static final int STARTING_LIVES = 3;
 }

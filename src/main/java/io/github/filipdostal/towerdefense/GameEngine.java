@@ -16,11 +16,13 @@ import java.util.List;
 public class GameEngine {
     private final List<Tower> placedTowers = new ArrayList<>();
     private TowerType towerToPlace = null;
-    private int playerMoney = GameConfig.STARTING_MONEY;
+    private int money = GameConfig.STARTING_MONEY;
     private final List<Enemy> enemies = new ArrayList<>();
     private final List<Projectile> projectiles = new ArrayList<>();
     private final Map map;
     private final WaveManager waveManager;
+    private int lives = GameConfig.STARTING_LIVES;
+    private GameState state = GameState.PLAYING;
 
     public GameEngine() {
         map = new Map(GameConfig.MAP_GRID_PATH, GameConfig.CANVAS_WIDTH, GameConfig.CANVAS_HEIGHT);
@@ -37,13 +39,25 @@ public class GameEngine {
     }
 
     public void update() {
-        waveManager.update(enemies);
+        if (state != GameState.PLAYING) {
+            return;
+        }
+
+        money += waveManager.update(enemies);
         updateEnemies();
         updateTowers();
         updateBullets();
         deleteDeadEnemies();
+        checkGameState();
     }
 
+    private void checkGameState() {
+        if (lives <= 0) {
+            state = GameState.GAME_OVER;
+        } else if (waveManager.isCompleted()) {
+            state = GameState.WON;
+        }
+    }
 
     private void updateEnemies() {
         for (Enemy enemy : enemies) {
@@ -56,11 +70,11 @@ public class GameEngine {
             Enemy enemy = enemies.get(i);
 
             if (!enemy.isAlive()) {
-                playerMoney += enemy.getReward();
+                money += enemy.getReward();
                 enemies.remove(i);
             } else if (enemy.hasReachedEnd()) {
                 enemies.remove(i);
-                //TODO -- remove lives...
+                lives = Math.max(0, lives - 1);
             }
         }
     }
@@ -92,7 +106,8 @@ public class GameEngine {
     }
 
     public void buyTower(TowerType towerType) {
-        if (playerMoney >= towerType.getPrice()) {
+        if (state != GameState.PLAYING) return;
+        if (money >= towerType.getPrice()) {
             towerToPlace = towerType;
         } else {
             System.out.println("not enough money");
@@ -109,7 +124,7 @@ public class GameEngine {
         }
 
         placedTowers.add(createTower(towerToPlace, x, y));
-        playerMoney -= towerToPlace.getPrice();
+        money -= towerToPlace.getPrice();
         towerToPlace = null;
         return true;
     }
@@ -139,7 +154,7 @@ public class GameEngine {
         };
     }
 
-    public void cancletowerplacement() {
+    public void cancelTowerPlacement() {
         towerToPlace = null;
     }
 
@@ -147,8 +162,8 @@ public class GameEngine {
         return List.copyOf(placedTowers);
     }
 
-    public int getPlayerMoney() {
-        return playerMoney;
+    public int getMoney() {
+        return money;
     }
 
     public List<Enemy> getEnemies() {
@@ -169,5 +184,13 @@ public class GameEngine {
 
     public WaveManager getWaveManager() {
         return waveManager;
+    }
+
+    public GameState getState() {
+        return state;
+    }
+
+    public int getLives() {
+        return lives;
     }
 }

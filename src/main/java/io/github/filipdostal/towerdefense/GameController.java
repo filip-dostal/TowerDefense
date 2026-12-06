@@ -87,30 +87,36 @@ public class GameController {
             double range = selectedTower.getRange();
             boolean valid = gameEngine.canPlaceTower(mouseX, mouseY, radius);
 
-            // range
             gc.setFill(valid ? Color.rgb(0, 255, 0, 0.15) : Color.rgb(255, 0, 0, 0.15));
             gc.fillOval(mouseX - range, mouseY - range, range * 2, range * 2);
 
-            // tower placment
             gc.setStroke(valid ? Color.LIMEGREEN : Color.RED);
             gc.strokeOval(mouseX - radius, mouseY - radius, radius * 2, radius * 2);
         }
 
-        // wave counter in the top right corner
+        // Wave counter
         gc.setFill(Color.WHITE);
         gc.setFont(new Font(20));
         gc.fillText("Wave: " + gameEngine.getWaveManager().getCurrentWaveIndex() + " / " + gameEngine.getWaveManager().getNumberOfWaves(),
                 GameConfig.CANVAS_WIDTH - 140, 28);
+
+        // Lives
+        gc.fillText("Lives: " + gameEngine.getLives() + " / " + GameConfig.STARTING_LIVES, GameConfig.CANVAS_WIDTH - 300, 28);
+
+        switch (gameEngine.getState()) {
+            case GAME_OVER: gc.fillText("Game Over", (double) GameConfig.CANVAS_WIDTH / 2, (double) GameConfig.CANVAS_HEIGHT / 2); break;
+            case WON: gc.fillText("You Won!", (double) GameConfig.CANVAS_WIDTH / 2, (double) GameConfig.CANVAS_HEIGHT / 2); break;
+        }
     }
 
     private void updateMoneyLabel() {
-        moneyLabel.setText("Money: " + gameEngine.getPlayerMoney());
+        moneyLabel.setText("Money: " + gameEngine.getMoney());
     }
 
     @FXML
     private void buyTower() {
         if (gameEngine.hasSelectedTower()) {
-            gameEngine.cancletowerplacement();
+            gameEngine.cancelTowerPlacement();
             return;
         }
         gameEngine.buyTower(TowerType.TOWERTEST);
