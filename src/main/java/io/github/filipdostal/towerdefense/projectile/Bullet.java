@@ -7,7 +7,7 @@ import javafx.scene.paint.Color;
 public class Bullet extends Projectile {
 
     public Bullet(double x, double y, Enemy target, int damage) {
-        super(x, y, target, 5.0, damage);
+        super(x, y, target, 300.0, damage);
     }
 
     @Override

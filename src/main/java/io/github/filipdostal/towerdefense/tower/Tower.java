@@ -12,8 +12,8 @@ public abstract class Tower {
     protected double range;
     protected double size;
     protected double radius;
-    protected int cooldownMax;
-    protected int cooldown = 0;
+    protected double cooldownMax;
+    protected double cooldown = 0;
     protected int damage;
     protected TowerType type;
 
@@ -24,7 +24,7 @@ public abstract class Tower {
         this.radius = size / 2;
         this.range = type.range;
         this.damage = type.damage;
-        this.cooldownMax = type.cooldownMax;
+        this.cooldownMax = type.cooldown;
         this.type = type;
     }
 
@@ -36,9 +36,9 @@ public abstract class Tower {
         gc.fillRect(drawX, drawY, size, size);
     }
 
-    public Projectile updateProjectile(List<Enemy> enemies) {
+    public Projectile updateProjectile(List<Enemy> enemies, double dt) {
         if (cooldown > 0) {
-            cooldown--;
+            cooldown -= dt;
             return null;
         }
 

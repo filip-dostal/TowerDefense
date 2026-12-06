@@ -15,7 +15,7 @@ public abstract class Enemy {
     private double velX = 0;
     private double velY = 0;
     private int health;
-    private int reward;
+    private final int reward;
 
     public Enemy(EnemyType type,
                  List<Point2D> waypoints) {
@@ -54,7 +54,7 @@ public abstract class Enemy {
         gc.fillRect(drawX, drawY, width, height);
     }
 
-    public final void move() {
+    public final void move(double dt) {
         if (currentWaypointIndex >= waypoints.size()) {
             return;
         }
@@ -64,7 +64,7 @@ public abstract class Enemy {
         double deltaX = target.getX() - x;
         double deltaY = target.getY() - y;
 
-        if (Math.hypot(deltaX, deltaY) <= speed) {
+        if (Math.hypot(deltaX, deltaY) <= speed * dt) {
             x = target.getX();
             y = target.getY();
 
@@ -74,8 +74,8 @@ public abstract class Enemy {
             return;
         }
 
-        x += velX;
-        y += velY;
+        x += velX * dt;
+        y += velY * dt;
     }
 
     protected final void calculateVelocity() {

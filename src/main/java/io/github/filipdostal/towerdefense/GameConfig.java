@@ -8,4 +8,5 @@ public class GameConfig {
     public static final int TILE_WIDTH = CANVAS_WIDTH / 32;
     public static final int TILE_HEIGHT = CANVAS_HEIGHT / 24;
     public static final int STARTING_LIVES = 3;
+    public static final double WAVE_START_DELAY = 3.0;
 }

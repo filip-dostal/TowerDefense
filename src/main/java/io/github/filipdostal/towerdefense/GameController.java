@@ -25,6 +25,7 @@ public class GameController {
     private GameEngine gameEngine;
 
     private AnimationTimer gameLoop;
+    private long lastUpdateNanos = 0;
 
     private double mouseX;
     private double mouseY;
@@ -59,7 +60,15 @@ public class GameController {
         gameLoop = new AnimationTimer() {
             @Override
             public void handle(long now) {
-                gameEngine.update();
+                if (lastUpdateNanos == 0) {
+                    lastUpdateNanos = now;
+                    return;
+                }
+
+                double dt = Math.min((now - lastUpdateNanos) / 1_000_000_000.0, 0.05);
+                lastUpdateNanos = now;
+
+                gameEngine.update(dt);
                 renderGame();
                 updateMoneyLabel();
             }

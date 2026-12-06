@@ -1,7 +1,7 @@
 package io.github.filipdostal.towerdefense.enemy;
 
 public enum EnemyType {
-    ZOMBIE(100, 1.0, 20, 40, 40);
+    ZOMBIE(100, 60.0, 20, 40, 40);
 
     private final int health;
     private final double speed;

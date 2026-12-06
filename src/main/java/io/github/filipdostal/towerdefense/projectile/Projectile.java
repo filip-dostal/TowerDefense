@@ -19,7 +19,7 @@ public abstract class Projectile {
         this.damage = damage;
     }
 
-    public void move() {
+    public void move(double dt) {
         if (target == null) {
             active = false;
             return;
@@ -29,14 +29,14 @@ public abstract class Projectile {
         double deltaY = target.getY() - y;
         double distance = Math.hypot(deltaX, deltaY);
 
-        if (distance <= speed) {
+        if (distance <= speed * dt) {
             x = target.getX();
             y = target.getY();
             onHit();
             active = false;
         } else {
-            x += (deltaX / distance) * speed;
-            y += (deltaY / distance) * speed;
+            x += (deltaX / distance) * speed * dt;
+            y += (deltaY / distance) * speed * dt;
         }
     }
 

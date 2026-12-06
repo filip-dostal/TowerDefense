@@ -28,25 +28,25 @@ public class GameEngine {
         map = new Map(GameConfig.MAP_GRID_PATH, GameConfig.CANVAS_WIDTH, GameConfig.CANVAS_HEIGHT);
 
         List<Wave> waves = List.of(
-                new Wave(List.of(new EnemyGroup(EnemyType.ZOMBIE, 3, 50)), 50),
-                new Wave(List.of(new EnemyGroup(EnemyType.ZOMBIE, 5, 50)), 60),
+                new Wave(List.of(new EnemyGroup(EnemyType.ZOMBIE, 3, 0.85)), 50),
+                new Wave(List.of(new EnemyGroup(EnemyType.ZOMBIE, 5, 0.85)), 60),
                 new Wave(List.of(
-                        new EnemyGroup(EnemyType.ZOMBIE, 5, 50),
-                        new EnemyGroup(EnemyType.ZOMBIE, 3, 50)
+                        new EnemyGroup(EnemyType.ZOMBIE, 5, 0.85),
+                        new EnemyGroup(EnemyType.ZOMBIE, 3, 0.85)
                 ), 75)
         );
         waveManager = new WaveManager(waves, map.getWaypoints());
     }
 
-    public void update() {
+    public void update(double dt) {
         if (state != GameState.PLAYING) {
             return;
         }
 
-        money += waveManager.update(enemies);
-        updateEnemies();
-        updateTowers();
-        updateBullets();
+        money += waveManager.update(enemies, dt);
+        updateEnemies(dt);
+        updateTowers(dt);
+        updateBullets(dt);
         deleteDeadEnemies();
         checkGameState();
     }
@@ -59,9 +59,9 @@ public class GameEngine {
         }
     }
 
-    private void updateEnemies() {
+    private void updateEnemies(double dt) {
         for (Enemy enemy : enemies) {
-            enemy.move();
+            enemy.move(dt);
         }
     }
 
@@ -79,16 +79,16 @@ public class GameEngine {
         }
     }
 
-    private void updateTowers() {
+    private void updateTowers(double dt) {
         for (Tower tower : placedTowers) {
-            Projectile fired = tower.updateProjectile(enemies);
+            Projectile fired = tower.updateProjectile(enemies, dt);
             if (fired != null) {
                 projectiles.add(fired);
             }
         }
     }
 
-    private void updateBullets() {
+    private void updateBullets(double dt) {
         for (int i = projectiles.size() - 1; i >= 0; i--) {
             Projectile projectile = projectiles.get(i);
 
@@ -97,7 +97,7 @@ public class GameEngine {
                 continue;
             }
 
-            projectile.move();
+            projectile.move(dt);
 
             if (!projectile.isActive()) {
                 projectiles.remove(i);

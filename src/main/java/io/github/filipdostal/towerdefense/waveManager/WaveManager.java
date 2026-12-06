@@ -1,5 +1,6 @@
 package io.github.filipdostal.towerdefense.waveManager;
 
+import io.github.filipdostal.towerdefense.GameConfig;
 import io.github.filipdostal.towerdefense.enemy.Enemy;
 import io.github.filipdostal.towerdefense.enemy.EnemyType;
 import io.github.filipdostal.towerdefense.enemy.Zombie;
@@ -8,13 +9,13 @@ import java.awt.geom.Point2D;
 import java.util.*;
 
 public class WaveManager {
-    public record EnemyToSpawn(EnemyType type, int delay) {}
+    public record EnemyToSpawn(EnemyType type, double delay) {}
 
     private enum State {DELAY_BEFORE_START, SPAWNING, WAITING_FOR_CLEAR, COMPLETED }
 
     private State state = State.DELAY_BEFORE_START;
     private int currentWaveIndex = -1;
-    private int timer = 180;
+    private double timer = GameConfig.WAVE_START_DELAY;
     private final Queue<EnemyToSpawn> enemiesToSpawn = new LinkedList<>();
 
     private final List<Wave> waves;
@@ -26,18 +27,19 @@ public class WaveManager {
         this.waypoints = waypoints;
     }
 
-    public int update(List<Enemy> enemies) {
+    public int update(List<Enemy> enemies, double dt) {
         switch (state) {
             case DELAY_BEFORE_START -> {
-                timer--;
+                timer -= dt;
                 if (timer <= 0) {
                     startWave();
                 }
             }
             case SPAWNING -> {
-                timer--;
+                timer -= dt;
                 if (enemiesToSpawn.isEmpty()) {
                     state = State.WAITING_FOR_CLEAR;
+                    return 0;
                 }
                 if (timer <= 0) {
                     EnemyToSpawn enemyToSpawn = enemiesToSpawn.poll();
@@ -51,7 +53,7 @@ public class WaveManager {
                 }
                 if (currentWaveIndex < waves.size() - 1) {
                     state = State.DELAY_BEFORE_START;
-                    timer = 180;
+                    timer = GameConfig.WAVE_START_DELAY;
                 } else {
                     state = State.COMPLETED;
                 }
