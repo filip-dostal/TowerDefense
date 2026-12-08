@@ -72,16 +72,13 @@ public class GameController {
             double range = selectedTower.getRange();
             boolean valid = gameEngine.canPlaceTower(mouseX, mouseY, radius);
 
-            // range
             gc.setFill(valid ? Color.rgb(0, 255, 0, 0.15) : Color.rgb(255, 0, 0, 0.15));
             gc.fillOval(mouseX - range, mouseY - range, range * 2, range * 2);
 
-            // tower placment
             gc.setStroke(valid ? Color.LIMEGREEN : Color.RED);
             gc.strokeOval(mouseX - radius, mouseY - radius, radius * 2, radius * 2);
         }
 
-        // wave counter in the top right corner
         gc.setFill(Color.WHITE);
         gc.setFont(new Font(20));
         gc.fillText("Wave: " + gameEngine.getCurrentWave() + " / " + GameConfig.MAX_WAVES,
@@ -93,11 +90,25 @@ public class GameController {
     }
 
     @FXML
-    private void buyTower() {
-        if (gameEngine.hasSelectedTower()) {
+    private void buyGroundTower() {
+        selectTower(TowerType.GROUND);
+    }
+
+    @FXML
+    private void buyFireTower() {
+        selectTower(TowerType.FIRE);
+    }
+
+    @FXML
+    private void buyWaterTower() {
+        selectTower(TowerType.WATER);
+    }
+
+    private void selectTower(TowerType towerType) {
+        if (gameEngine.getSelectedTower() == towerType) {
             gameEngine.cancleTowerPlacement();
             return;
         }
-        gameEngine.buyTower(TowerType.TOWERTEST);
+        gameEngine.buyTower(towerType);
     }
 }

@@ -1,5 +1,6 @@
 package io.github.filipdostal.towerdefense.enemy;
 
+import io.github.filipdostal.towerdefense.tower.TowerType;
 import javafx.scene.canvas.GraphicsContext;
 
 import java.awt.geom.Point2D;
@@ -95,7 +96,10 @@ public abstract class Enemy {
         }
     }
 
-    public final void dealDamage(int damage) {
+    public final void dealDamage(int damage, TowerType towerType) {
+        if (towerType == type.weakness) {
+            damage = damage * 2;
+        }
         health -= damage;
         if (health <= 0) {
             health = 0;

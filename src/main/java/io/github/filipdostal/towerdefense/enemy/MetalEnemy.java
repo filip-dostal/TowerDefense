@@ -6,15 +6,15 @@ import javafx.scene.paint.Color;
 import java.awt.geom.Point2D;
 import java.util.List;
 
-public class Zombie extends Enemy {
+public class MetalEnemy extends Enemy {
 
-    public Zombie(List<Point2D> waypoints, double speed) {
-        super(40, 40, EnemyType.Zombie, waypoints, speed);
+    public MetalEnemy(List<Point2D> waypoints, double speed) {
+        super(40, 40, EnemyType.METAL, waypoints, speed);
     }
 
     @Override
     public void render(GraphicsContext gc) {
-        gc.setFill(Color.RED);
+        gc.setFill(Color.SILVER);
         drawBody(gc);
     }
 }

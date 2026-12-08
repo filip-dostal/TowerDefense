@@ -1,11 +1,15 @@
 package io.github.filipdostal.towerdefense;
 
+import io.github.filipdostal.towerdefense.enemy.ElectricEnemy;
 import io.github.filipdostal.towerdefense.enemy.Enemy;
-import io.github.filipdostal.towerdefense.enemy.Zombie;
+import io.github.filipdostal.towerdefense.enemy.LavaEnemy;
+import io.github.filipdostal.towerdefense.enemy.MetalEnemy;
 import io.github.filipdostal.towerdefense.projectile.Projectile;
+import io.github.filipdostal.towerdefense.tower.FireTower;
+import io.github.filipdostal.towerdefense.tower.GroundTower;
 import io.github.filipdostal.towerdefense.tower.Tower;
-import io.github.filipdostal.towerdefense.tower.TowerTest;
 import io.github.filipdostal.towerdefense.tower.TowerType;
+import io.github.filipdostal.towerdefense.tower.WaterTower;
 
 import javafx.animation.AnimationTimer;
 
@@ -24,7 +28,7 @@ public class GameEngine {
     private final List<Projectile> projectiles = new ArrayList<>();
     private List<Point2D> waypoints = new ArrayList<>();
     private int currentWave = 0;
-    private int zombiesToSpawn = 0;
+    private int enemiesToSpawn = 0;
     private int spawnTimer = 0;
     char[][] grid;
 
@@ -52,22 +56,32 @@ public class GameEngine {
     }
 
     private void updateWaves() {
-        // start the next wave when all zombies from the last wave are gone
-        if (zombiesToSpawn == 0 && enemies.isEmpty() && currentWave < GameConfig.MAX_WAVES) {
+        if (enemiesToSpawn == 0 && enemies.isEmpty() && currentWave < GameConfig.MAX_WAVES) {
             currentWave++;
-            zombiesToSpawn = currentWave; // wave 1 has 1 zombie, wave 2 has 2, ...
-            spawnTimer = 180; // wait 3 seconds before the wave starts
+            enemiesToSpawn = currentWave;
+            spawnTimer = 180;
         }
 
-        // send the zombies one by one, one every second
-        if (zombiesToSpawn > 0) {
+        if (enemiesToSpawn > 0) {
             spawnTimer--;
             if (spawnTimer <= 0) {
-                enemies.add(new Zombie(waypoints, 1));
-                zombiesToSpawn--;
+                enemies.add(createRandomEnemy());
+                enemiesToSpawn--;
                 spawnTimer = 60;
             }
         }
+    }
+
+    private Enemy createRandomEnemy() {
+        int number = (int) (Math.random() * 3);
+
+        if (number == 0) {
+            return new ElectricEnemy(waypoints, 1);
+        }
+        if (number == 1) {
+            return new MetalEnemy(waypoints, 1);
+        }
+        return new LavaEnemy(waypoints, 1);
     }
 
     private void updateEnemies() {
@@ -77,7 +91,6 @@ public class GameEngine {
     }
 
     private void deleteDeadEnemies() {
-        // zombies that walked to the end are deleted too, so the next wave can start
         enemies.removeIf(enemy -> !enemy.isAlive() || enemy.hasReachedEnd());
     }
 
@@ -158,7 +171,9 @@ public class GameEngine {
 
     private Tower createTower(TowerType type, double x, double y) {
         return switch (type) {
-            case TOWERTEST -> new TowerTest(x, y);
+            case GROUND -> new GroundTower(x, y);
+            case FIRE -> new FireTower(x, y);
+            case WATER -> new WaterTower(x, y);
         };
     }
 
