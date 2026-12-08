@@ -10,7 +10,7 @@ public class Bullet extends Projectile {
     private final Color color;
 
     public Bullet(double x, double y, Enemy target, int damage, TowerType towerType, Color color) {
-        super(x, y, target, 5.0, damage);
+        super(x, y, target, 300.0, damage);
         this.towerType = towerType;
         this.color = color;
     }

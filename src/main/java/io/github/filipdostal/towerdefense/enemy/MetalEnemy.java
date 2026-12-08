@@ -8,8 +8,8 @@ import java.util.List;
 
 public class MetalEnemy extends Enemy {
 
-    public MetalEnemy(List<Point2D> waypoints, double speed) {
-        super(40, 40, EnemyType.METAL, waypoints, speed);
+    public MetalEnemy(List<Point2D> waypoints) {
+        super(EnemyType.METAL, waypoints);
     }
 
     @Override

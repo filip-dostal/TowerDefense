@@ -8,8 +8,8 @@ import java.util.List;
 
 public class LavaEnemy extends Enemy {
 
-    public LavaEnemy(List<Point2D> waypoints, double speed) {
-        super(40, 40, EnemyType.LAVA, waypoints, speed);
+    public LavaEnemy(List<Point2D> waypoints) {
+        super(EnemyType.LAVA, waypoints);
     }
 
     @Override

@@ -4,6 +4,7 @@ import io.github.filipdostal.towerdefense.enemy.Enemy;
 import io.github.filipdostal.towerdefense.projectile.Projectile;
 import io.github.filipdostal.towerdefense.tower.Tower;
 import io.github.filipdostal.towerdefense.tower.TowerType;
+import javafx.animation.AnimationTimer;
 import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
@@ -23,12 +24,15 @@ public class GameController {
     private Image mapImage;
     private GameEngine gameEngine;
 
+    private AnimationTimer gameLoop;
+    private long lastUpdateNanos = 0;
+
     private double mouseX;
     private double mouseY;
 
     @FXML
     public void initialize() {
-        gameEngine = new GameEngine(this);
+        gameEngine = new GameEngine();
         canvas = new Canvas(GameConfig.CANVAS_WIDTH, GameConfig.CANVAS_HEIGHT);
         gc = canvas.getGraphicsContext2D();
         gc.setImageSmoothing(false);
@@ -49,7 +53,27 @@ public class GameController {
         });
 
         updateMoneyLabel();
-        gameEngine.startGame();
+        startGame();
+    }
+
+    private void startGame() {
+        gameLoop = new AnimationTimer() {
+            @Override
+            public void handle(long now) {
+                if (lastUpdateNanos == 0) {
+                    lastUpdateNanos = now;
+                    return;
+                }
+
+                double dt = Math.min((now - lastUpdateNanos) / 1_000_000_000.0, 0.05);
+                lastUpdateNanos = now;
+
+                gameEngine.update(dt);
+                renderGame();
+                updateMoneyLabel();
+            }
+        };
+        gameLoop.start();
     }
 
     protected void renderGame() {
@@ -81,12 +105,19 @@ public class GameController {
 
         gc.setFill(Color.WHITE);
         gc.setFont(new Font(20));
-        gc.fillText("Wave: " + gameEngine.getCurrentWave() + " / " + GameConfig.MAX_WAVES,
+        gc.fillText("Wave: " + gameEngine.getWaveManager().getCurrentWaveIndex() + " / " + gameEngine.getWaveManager().getNumberOfWaves(),
                 GameConfig.CANVAS_WIDTH - 140, 28);
+
+        gc.fillText("Lives: " + gameEngine.getLives() + " / " + GameConfig.STARTING_LIVES, GameConfig.CANVAS_WIDTH - 300, 28);
+
+        switch (gameEngine.getState()) {
+            case GAME_OVER: gc.fillText("Game Over", (double) GameConfig.CANVAS_WIDTH / 2, (double) GameConfig.CANVAS_HEIGHT / 2); break;
+            case WON: gc.fillText("You Won!", (double) GameConfig.CANVAS_WIDTH / 2, (double) GameConfig.CANVAS_HEIGHT / 2); break;
+        }
     }
 
     private void updateMoneyLabel() {
-        moneyLabel.setText("Money: " + gameEngine.getPlayerMoney());
+        moneyLabel.setText("Money: " + gameEngine.getMoney());
     }
 
     @FXML
@@ -106,7 +137,7 @@ public class GameController {
 
     private void selectTower(TowerType towerType) {
         if (gameEngine.getSelectedTower() == towerType) {
-            gameEngine.cancleTowerPlacement();
+            gameEngine.cancelTowerPlacement();
             return;
         }
         gameEngine.buyTower(towerType);
