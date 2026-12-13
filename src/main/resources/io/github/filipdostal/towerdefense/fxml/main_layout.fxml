@@ -12,7 +12,7 @@
             <Label fx:id="moneyLabel" style="-fx-font-size: 16px;" text="Money: $650" textFill="WHITE" />
 
             <Button maxWidth="Infinity" onAction="#buyGroundTower" text="Ground tower ($250)" />
-            <Button maxWidth="Infinity" onAction="#buyFireTower" text="Fire tower ($250)" />
+            <Button maxWidth="Infinity" onAction="#buyRapidTower" text="Rapid tower ($400)" />
             <Button maxWidth="Infinity" onAction="#buyWaterTower" text="Water tower ($250)" />
         </VBox>
     </right>

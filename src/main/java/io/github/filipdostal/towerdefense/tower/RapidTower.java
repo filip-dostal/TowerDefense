@@ -6,9 +6,9 @@ import io.github.filipdostal.towerdefense.enemy.Enemy;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 
-public class FireTower extends Tower {
-    public FireTower(double x, double y) {
-        super(x, y, TowerType.FIRE);
+public class RapidTower extends Tower {
+    public RapidTower(double x, double y) {
+        super(x, y, TowerType.RAPID);
     }
 
     @Override

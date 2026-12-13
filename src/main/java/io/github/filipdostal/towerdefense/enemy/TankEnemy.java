@@ -6,10 +6,10 @@ import javafx.scene.paint.Color;
 import java.awt.geom.Point2D;
 import java.util.List;
 
-public class MetalEnemy extends Enemy {
+public class TankEnemy extends Enemy {
 
-    public MetalEnemy(List<Point2D> waypoints) {
-        super(EnemyType.METAL, waypoints);
+    public TankEnemy(List<Point2D> waypoints) {
+        super(EnemyType.TANK, waypoints);
     }
 
     @Override

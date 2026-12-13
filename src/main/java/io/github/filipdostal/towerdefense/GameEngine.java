@@ -6,7 +6,7 @@ import io.github.filipdostal.towerdefense.waveManager.WaveManager;
 import io.github.filipdostal.towerdefense.enemy.Enemy;
 import io.github.filipdostal.towerdefense.enemy.EnemyType;
 import io.github.filipdostal.towerdefense.projectile.Projectile;
-import io.github.filipdostal.towerdefense.tower.FireTower;
+import io.github.filipdostal.towerdefense.tower.RapidTower;
 import io.github.filipdostal.towerdefense.tower.GroundTower;
 import io.github.filipdostal.towerdefense.tower.Tower;
 import io.github.filipdostal.towerdefense.tower.TowerType;
@@ -32,17 +32,17 @@ public class GameEngine {
         List<Wave> waves = List.of(
                 new Wave(List.of(
                         new EnemyGroup(EnemyType.ELECTRIC, 1, 0.85),
-                        new EnemyGroup(EnemyType.METAL, 1, 0.85),
+                        new EnemyGroup(EnemyType.TANK, 1, 0.85),
                         new EnemyGroup(EnemyType.LAVA, 1, 0.85)
                 ), 50),
                 new Wave(List.of(
                         new EnemyGroup(EnemyType.ELECTRIC, 2, 0.85),
-                        new EnemyGroup(EnemyType.METAL, 2, 0.85),
+                        new EnemyGroup(EnemyType.TANK, 2, 0.85),
                         new EnemyGroup(EnemyType.LAVA, 1, 0.85)
                 ), 60),
                 new Wave(List.of(
                         new EnemyGroup(EnemyType.ELECTRIC, 3, 0.85),
-                        new EnemyGroup(EnemyType.METAL, 3, 0.85),
+                        new EnemyGroup(EnemyType.TANK, 3, 0.85),
                         new EnemyGroup(EnemyType.LAVA, 2, 0.85)
                 ), 75)
         );
@@ -162,7 +162,7 @@ public class GameEngine {
     private Tower createTower(TowerType type, double x, double y) {
         return switch (type) {
             case GROUND -> new GroundTower(x, y);
-            case FIRE -> new FireTower(x, y);
+            case RAPID -> new RapidTower(x, y);
             case WATER -> new WaterTower(x, y);
         };
     }

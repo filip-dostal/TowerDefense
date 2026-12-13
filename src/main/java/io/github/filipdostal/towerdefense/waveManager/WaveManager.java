@@ -5,7 +5,7 @@ import io.github.filipdostal.towerdefense.enemy.ElectricEnemy;
 import io.github.filipdostal.towerdefense.enemy.Enemy;
 import io.github.filipdostal.towerdefense.enemy.EnemyType;
 import io.github.filipdostal.towerdefense.enemy.LavaEnemy;
-import io.github.filipdostal.towerdefense.enemy.MetalEnemy;
+import io.github.filipdostal.towerdefense.enemy.TankEnemy;
 
 import java.awt.geom.Point2D;
 import java.util.*;
@@ -88,7 +88,7 @@ public class WaveManager {
         EnemyType type = enemyToSpawn.type;
         return switch (type) {
             case ELECTRIC -> new ElectricEnemy(waypoints);
-            case METAL -> new MetalEnemy(waypoints);
+            case TANK -> new TankEnemy(waypoints);
             case LAVA -> new LavaEnemy(waypoints);
         };
     }

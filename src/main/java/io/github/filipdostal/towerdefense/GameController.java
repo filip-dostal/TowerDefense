@@ -126,8 +126,8 @@ public class GameController {
     }
 
     @FXML
-    private void buyFireTower() {
-        selectTower(TowerType.FIRE);
+    private void buyRapidTower() {
+        selectTower(TowerType.RAPID);
     }
 
     @FXML
