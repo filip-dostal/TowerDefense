@@ -45,7 +45,7 @@ public abstract class Tower {
         Enemy target = findTarget(enemies);
         if (target != null) {
             cooldown = cooldownMax;
-            return createProjectile(target);
+            return createProjectile(target, enemies);
         }
 
         return null;
@@ -63,7 +63,7 @@ public abstract class Tower {
         return null;
     }
 
-    protected abstract Projectile createProjectile(Enemy target);
+    protected abstract Projectile createProjectile(Enemy target, List<Enemy> enemies);
 
     public double getCenterX() {
         return centerX;

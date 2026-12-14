@@ -132,7 +132,7 @@ public class GameController {
 
     @FXML
     private void buyWaterTower() {
-        selectTower(TowerType.WATER);
+        selectTower(TowerType.ROCKET);
     }
 
     private void selectTower(TowerType towerType) {

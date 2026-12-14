@@ -10,7 +10,7 @@ import io.github.filipdostal.towerdefense.tower.RapidTower;
 import io.github.filipdostal.towerdefense.tower.GroundTower;
 import io.github.filipdostal.towerdefense.tower.Tower;
 import io.github.filipdostal.towerdefense.tower.TowerType;
-import io.github.filipdostal.towerdefense.tower.WaterTower;
+import io.github.filipdostal.towerdefense.tower.RocketTower;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -102,8 +102,9 @@ public class GameEngine {
     private void updateBullets(double dt) {
         for (int i = projectiles.size() - 1; i >= 0; i--) {
             Projectile projectile = projectiles.get(i);
+            Enemy target = projectile.getTarget();
 
-            if (!enemies.contains(projectile.getTarget()) || projectile.getTarget().getHealth() <= 0) {
+            if (target != null && (!enemies.contains(target) || !target.isAlive())) {
                 projectiles.remove(i);
                 continue;
             }
@@ -163,7 +164,7 @@ public class GameEngine {
         return switch (type) {
             case GROUND -> new GroundTower(x, y);
             case RAPID -> new RapidTower(x, y);
-            case WATER -> new WaterTower(x, y);
+            case ROCKET -> new RocketTower(x, y);
         };
     }
 

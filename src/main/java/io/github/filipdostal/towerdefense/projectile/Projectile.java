@@ -33,7 +33,6 @@ public abstract class Projectile {
             x = target.getX();
             y = target.getY();
             onHit();
-            active = false;
         } else {
             x += (deltaX / distance) * speed * dt;
             y += (deltaY / distance) * speed * dt;
@@ -41,6 +40,7 @@ public abstract class Projectile {
     }
 
     protected abstract void onHit();
+
     public abstract void render(GraphicsContext gc);
 
     public boolean isActive() {

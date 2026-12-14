@@ -5,7 +5,7 @@ import io.github.filipdostal.towerdefense.tower.TowerType;
 public enum EnemyType {
     ELECTRIC(100, 60.0, 20, 40, 40, TowerType.GROUND),
     TANK(200, 30.0, 40, 50, 50, TowerType.RAPID),
-    LAVA(100, 60.0, 20, 40, 40, TowerType.WATER);
+    LAVA(100, 60.0, 20, 40, 40, TowerType.ROCKET);
 
     private final int health;
     private final double speed;

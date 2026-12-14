@@ -6,6 +6,8 @@ import io.github.filipdostal.towerdefense.enemy.Enemy;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 
+import java.util.List;
+
 public class GroundTower extends Tower {
     public GroundTower(double x, double y) {
         super(x, y, TowerType.GROUND);
@@ -18,7 +20,7 @@ public class GroundTower extends Tower {
     }
 
     @Override
-    protected Projectile createProjectile(Enemy target) {
+    protected Projectile createProjectile(Enemy target, List<Enemy> enemies) {
         return new Bullet(centerX, centerY, target, damage, type, Color.TAN);
     }
 }

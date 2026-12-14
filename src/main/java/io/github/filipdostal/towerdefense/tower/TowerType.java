@@ -3,7 +3,7 @@ package io.github.filipdostal.towerdefense.tower;
 public enum TowerType {
     GROUND(250, 40.0, 200.0, 20, 1),
     RAPID(400, 30.0, 200.0, 15, 0.5),
-    WATER(400, 40.0, 100.0, 20, 1);
+    ROCKET(400, 40.0, 200.0, 50, 5);
 
     public final int price;
     public final double size;
