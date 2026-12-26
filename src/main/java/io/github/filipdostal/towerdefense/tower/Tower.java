@@ -1,12 +1,13 @@
 package io.github.filipdostal.towerdefense.tower;
 
-import io.github.filipdostal.towerdefense.projectile.Projectile;
 import io.github.filipdostal.towerdefense.enemy.Enemy;
-import javafx.scene.canvas.GraphicsContext;
+import io.github.filipdostal.towerdefense.projectile.Bullet;
+import io.github.filipdostal.towerdefense.projectile.Projectile;
+import io.github.filipdostal.towerdefense.projectile.Rocket;
 
 import java.util.List;
 
-public abstract class Tower {
+public class Tower {
     protected double centerX;
     protected double centerY;
     protected double range;
@@ -26,14 +27,6 @@ public abstract class Tower {
         this.damage = type.damage;
         this.cooldownMax = type.cooldown;
         this.type = type;
-    }
-
-    public abstract void render(GraphicsContext gc);
-
-    protected final void drawBody(GraphicsContext gc) {
-        double drawX = centerX - (size / 2.0);
-        double drawY = centerY - (size / 2.0);
-        gc.fillRect(drawX, drawY, size, size);
     }
 
     public Projectile updateProjectile(List<Enemy> enemies, double dt) {
@@ -63,7 +56,12 @@ public abstract class Tower {
         return null;
     }
 
-    protected abstract Projectile createProjectile(Enemy target, List<Enemy> enemies);
+    private Projectile createProjectile(Enemy target, List<Enemy> enemies) {
+        return switch (type) {
+            case GROUND, RAPID -> new Bullet(centerX, centerY, target, damage, type);
+            case ROCKET -> new Rocket(centerX, centerY, target, damage, type, enemies);
+        };
+    }
 
     public double getCenterX() {
         return centerX;
@@ -83,5 +81,9 @@ public abstract class Tower {
 
     public double getRange() {
         return range;
+    }
+
+    public TowerType getType() {
+        return type;
     }
 }

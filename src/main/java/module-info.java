@@ -4,7 +4,6 @@ module io.github.filipdostal.towerdefense {
     requires java.desktop;
     requires javafx.graphics;
 
-
     opens io.github.filipdostal.towerdefense to javafx.fxml;
     exports io.github.filipdostal.towerdefense;
     exports io.github.filipdostal.towerdefense.enemy;

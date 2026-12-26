@@ -1,11 +1,8 @@
 package io.github.filipdostal.towerdefense.waveManager;
 
 import io.github.filipdostal.towerdefense.GameConfig;
-import io.github.filipdostal.towerdefense.enemy.ElectricEnemy;
 import io.github.filipdostal.towerdefense.enemy.Enemy;
 import io.github.filipdostal.towerdefense.enemy.EnemyType;
-import io.github.filipdostal.towerdefense.enemy.LavaEnemy;
-import io.github.filipdostal.towerdefense.enemy.TankEnemy;
 
 import java.awt.geom.Point2D;
 import java.util.*;
@@ -45,7 +42,7 @@ public class WaveManager {
                 }
                 if (timer <= 0) {
                     EnemyToSpawn enemyToSpawn = enemiesToSpawn.poll();
-                    enemies.add(createEnemy(enemyToSpawn));
+                    enemies.add(new Enemy(enemyToSpawn.type, waypoints));
                     timer = enemyToSpawn.delay;
                 }
             }
@@ -82,15 +79,6 @@ public class WaveManager {
 
         timer = 0;
         state = State.SPAWNING;
-    }
-
-    private Enemy createEnemy(EnemyToSpawn enemyToSpawn) {
-        EnemyType type = enemyToSpawn.type;
-        return switch (type) {
-            case ELECTRIC -> new ElectricEnemy(waypoints);
-            case TANK -> new TankEnemy(waypoints);
-            case LAVA -> new LavaEnemy(waypoints);
-        };
     }
 
     public boolean isCompleted() {

@@ -1,23 +1,22 @@
 package io.github.filipdostal.towerdefense.enemy;
 
 import io.github.filipdostal.towerdefense.tower.TowerType;
-import javafx.scene.canvas.GraphicsContext;
 
 import java.awt.geom.Point2D;
 import java.util.List;
 
-public abstract class Enemy {
+public class Enemy {
+    protected final double width, height;
     private final EnemyType type;
+    private final List<Point2D> waypoints;
+    private final double speed;
+    private final int reward;
     private double x;
     private double y;
-    protected final double width, height;
-    private final List<Point2D> waypoints;
     private int currentWaypointIndex = 0;
-    private final double speed;
     private double velX = 0;
     private double velY = 0;
     private int health;
-    private final int reward;
 
     public Enemy(EnemyType type,
                  List<Point2D> waypoints) {
@@ -41,8 +40,6 @@ public abstract class Enemy {
         calculateVelocity();
     }
 
-    public abstract void render(GraphicsContext gc);
-
     public double getX() {
         return x;
     }
@@ -51,10 +48,12 @@ public abstract class Enemy {
         return y;
     }
 
-    protected final void drawBody(GraphicsContext gc) {
-        double drawX = x - (width / 2);
-        double drawY = y - (height / 2);
-        gc.fillRect(drawX, drawY, width, height);
+    public double getWidth() {
+        return width;
+    }
+
+    public double getHeight() {
+        return height;
     }
 
     public final void move(double dt) {
@@ -123,5 +122,9 @@ public abstract class Enemy {
 
     public final boolean hasReachedEnd() {
         return currentWaypointIndex >= waypoints.size();
+    }
+
+    public EnemyType getType() {
+        return type;
     }
 }

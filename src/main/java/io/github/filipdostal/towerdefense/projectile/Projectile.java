@@ -1,7 +1,6 @@
 package io.github.filipdostal.towerdefense.projectile;
 
 import io.github.filipdostal.towerdefense.enemy.Enemy;
-import javafx.scene.canvas.GraphicsContext;
 
 public abstract class Projectile {
     protected double x;
@@ -41,13 +40,27 @@ public abstract class Projectile {
 
     protected abstract void onHit();
 
-    public abstract void render(GraphicsContext gc);
-
     public boolean isActive() {
         return active;
     }
 
     public Enemy getTarget() {
         return target;
+    }
+
+    public double getX() {
+        return x;
+    }
+
+    public double getY() {
+        return y;
+    }
+
+    public double getSpeed() {
+        return speed;
+    }
+
+    public int getDamage() {
+        return damage;
     }
 }

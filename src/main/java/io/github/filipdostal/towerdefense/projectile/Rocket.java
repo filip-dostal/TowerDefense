@@ -2,8 +2,6 @@ package io.github.filipdostal.towerdefense.projectile;
 
 import io.github.filipdostal.towerdefense.enemy.Enemy;
 import io.github.filipdostal.towerdefense.tower.TowerType;
-import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.paint.Color;
 
 import java.util.List;
 
@@ -54,20 +52,27 @@ public class Rocket extends Projectile {
         exploding = true;
     }
 
-    @Override
-    public void render(GraphicsContext gc) {
-        if (!exploding) {
-            gc.setFill(Color.DARKORANGE);
-            gc.fillOval(x - 5, y - 5, 10, 10);
-            return;
-        }
+    public TowerType getTowerType() {
+        return towerType;
+    }
 
-        double progress = 1.0 - explosionTimeRemaining / EXPLOSION_DURATION;
-        double radius = SPLASH_RADIUS * (0.4 + 0.6 * progress);
-        double opacity = 0.45 * (1.0 - progress);
-        gc.setFill(Color.rgb(255, 140, 0, opacity));
-        gc.fillOval(impactX - radius, impactY - radius, radius * 2, radius * 2);
-        gc.setStroke(Color.rgb(255, 220, 100, opacity));
-        gc.strokeOval(impactX - radius, impactY - radius, radius * 2, radius * 2);
+    public double getImpactX() {
+        return impactX;
+    }
+
+    public double getImpactY() {
+        return impactY;
+    }
+
+    public double getExplosionProgress() {
+        return 1.0 - explosionTimeRemaining / EXPLOSION_DURATION;
+    }
+
+    public boolean isExploding() {
+        return exploding;
+    }
+
+    public double getSplashRadius() {
+        return SPLASH_RADIUS;
     }
 }

@@ -6,11 +6,8 @@ import io.github.filipdostal.towerdefense.waveManager.WaveManager;
 import io.github.filipdostal.towerdefense.enemy.Enemy;
 import io.github.filipdostal.towerdefense.enemy.EnemyType;
 import io.github.filipdostal.towerdefense.projectile.Projectile;
-import io.github.filipdostal.towerdefense.tower.RapidTower;
-import io.github.filipdostal.towerdefense.tower.GroundTower;
 import io.github.filipdostal.towerdefense.tower.Tower;
 import io.github.filipdostal.towerdefense.tower.TowerType;
-import io.github.filipdostal.towerdefense.tower.RocketTower;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -135,7 +132,7 @@ public class GameEngine {
             return false;
         }
 
-        placedTowers.add(createTower(towerToPlace, x, y));
+        placedTowers.add(new Tower(x, y, towerToPlace));
         money -= towerToPlace.getPrice();
         towerToPlace = null;
         return true;
@@ -158,14 +155,6 @@ public class GameEngine {
             }
         }
         return true;
-    }
-
-    private Tower createTower(TowerType type, double x, double y) {
-        return switch (type) {
-            case GROUND -> new GroundTower(x, y);
-            case RAPID -> new RapidTower(x, y);
-            case ROCKET -> new RocketTower(x, y);
-        };
     }
 
     public void cancelTowerPlacement() {
