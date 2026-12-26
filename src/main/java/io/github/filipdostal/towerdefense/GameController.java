@@ -8,9 +8,11 @@ import javafx.animation.AnimationTimer;
 import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 
@@ -18,6 +20,7 @@ public class GameController {
 
     @FXML private BorderPane mainContainer;
     @FXML private Label moneyLabel;
+    @FXML private VBox towerButtonContainer;
 
     private Canvas canvas;
     private GraphicsContext gc;
@@ -52,8 +55,18 @@ public class GameController {
             mouseY = event.getY();
         });
 
+        createTowerButtons();
         updateMoneyLabel();
         startGame();
+    }
+
+    private void createTowerButtons() {
+        for (TowerType type : TowerType.values()) {
+            Button button = new Button(type.getDisplayName() + " ($" + type.getPrice() + ")");
+            button.setMaxWidth(Double.MAX_VALUE);
+            button.setOnAction(event -> selectTower(type));
+            towerButtonContainer.getChildren().add(button);
+        }
     }
 
     private void startGame() {
@@ -118,21 +131,6 @@ public class GameController {
 
     private void updateMoneyLabel() {
         moneyLabel.setText("Money: " + gameEngine.getMoney());
-    }
-
-    @FXML
-    private void buyGroundTower() {
-        selectTower(TowerType.GROUND);
-    }
-
-    @FXML
-    private void buyRapidTower() {
-        selectTower(TowerType.RAPID);
-    }
-
-    @FXML
-    private void buyWaterTower() {
-        selectTower(TowerType.ROCKET);
     }
 
     private void selectTower(TowerType towerType) {

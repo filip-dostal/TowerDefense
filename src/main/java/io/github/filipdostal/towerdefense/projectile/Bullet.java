@@ -19,6 +19,7 @@ public class Bullet extends Projectile {
     protected void onHit() {
         if (target != null) {
             target.dealDamage(damage, towerType);
+            active = false;
         }
     }
 
